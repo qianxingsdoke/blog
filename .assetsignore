@@ -1,5 +1,15 @@
 # Local editing tools and documentation
 editor.html
+editor.js
+editor.css
+studio.py
+start-editor.cmd
+worker.mjs
+__pycache__/
+tests/
+*.pyc
+*.tmp
+*.log
 guide.html
 README.md
 image-prompts.md

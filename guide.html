@@ -51,87 +51,74 @@ code,pre,.small{font-size:10pt}
 <header id="top"><div>
 <div class="brand"><img src="assets/orbit.svg" width="32" alt="">陈向世　/　Xiangshi</div>
 <h1>个人博客编辑与公网发布指南</h1>
-<p>这是一套静态博客。文章保存在本机，托管平台负责让读者访问。用免费方案起步，无需购买服务器、申请公网 IP 或保持电脑开机。</p>
-<div class="links"><a href="editor.html" target="_blank">打开本地编辑器 ↗</a><a href="index.html" target="_blank">预览博客 ↗</a></div>
+<p>在本机写文章、预览和保存。推送到 GitHub 后，Cloudflare Workers 自动更新博客。</p>
+<div class="links"><a href="http://127.0.0.1:8765/editor.html" target="_blank">启动后打开编辑器 ↗</a><a href="index.html" target="_blank">预览博客 ↗</a></div>
 </div></header>
-<nav><a href="#write">01　写文章</a><a href="#save">02　保存与打包</a><a href="#deploy">03　首次上线</a><a href="#manage">04　更新与恢复</a></nav>
+<nav><a href="#write">01　启动与写作</a><a href="#save">02　保存与预览</a><a href="#deploy">03　发布与统计</a><a href="#manage">04　恢复与排错</a></nav>
 <main>
 <section id="write">
-<h2><span>01</span>写第一篇文章</h2>
-<p>在电脑的「个人博客」文件夹里，双击 <a href="editor.html" target="_blank">editor.html</a>。编辑器会读取旁边的 <code>posts.js</code>。博客没有在线管理后台或远程写入 API，读者也不会看到编辑入口。</p>
+<h2><span>01</span>双击 start-editor.cmd 开始写作</h2>
+<p>请在本机的「个人博客」Git 工作目录里启动，保留弹出的命令行窗口。浏览器会打开 <a href="http://127.0.0.1:8765/editor.html" target="_blank">本地编辑器</a>。如果没有自动打开，等窗口显示地址后点击这个链接。写完关闭命令行窗口即可停止服务，线上博客不受影响。</p>
+<div class="note"><strong>日常流程</strong>　打开编辑器 → 写文章 → Ctrl + S 保存 → 本地预览 → 推送 GitHub → 等待 Cloudflare 更新 → 查看线上博客。</div>
 <ol>
-<li>点<strong>新建文章</strong>，选 RFSoC 学习、数字 IC 验证或 AI 时代设想。也可以点左侧已有标题，直接修改旧文。</li>
-<li>填写日期和链接标识。标识可用 <code>rfsoc-01</code>，对应文章链接末尾的 <code>#post/rfsoc-01</code>。用小写英文、数字和短横线，不能重复。已有文章的标识会锁定，修改标题不会影响原链接。</li>
-<li>填写标题、摘要和正文。摘要显示在文章列表中。正文段落间空一行，小标题以 <code>## </code> 开头，代码每行开头留四个半角空格。</li>
-<li>展开<strong>预览中文正文</strong>检查排版。需要英文时展开「英文版」，空着的字段将沿用中文。修改双语旧文时，请同步检查原有英文。文末可添一条参考资料，名称和网址要一起填写。</li>
-<li>点<strong>应用修改</strong>。左侧出现新标题后，可以继续编辑下一篇。要移除示例文章，选中它，点「删除这篇文章」并确认。</li>
+<li>点「新建文章」或左侧已有标题，选择专栏和日期。新文章用不重复的链接标识，如 <code>rfsoc-ddc-01</code>。旧文章的标识已锁定，改标题不影响链接。</li>
+<li>填写标题、摘要、正文。中英文可以分别编辑，英文空缺时沿用中文。修改旧文章记得检查原有英文。</li>
+<li>点「插图」选择图片，也可把截图直接粘贴到正文。支持单张 8 MB 以内的 PNG、JPEG、WebP、GIF。替换方括号内的图片说明，保留圆括号内的文件路径。图片按原文件保存，请先检查是否含敏感信息。</li>
+<li>展开「实时预览」，边写边检查排版。点「切换到英文预览」核对译文。参考资料名称和网址可以一起留空。</li>
 </ol>
-<h3>可复制的正文示例</h3>
-<pre>今天先记录采样参数，方便下次复现实验。
+<h3>复制到正文试一试</h3>
+<pre>## 接口时钟
 
-## 采样配置
+**抽取倍数** 用 $D$ 表示，下面是计算式。
 
-下面是用于核对数据速率的两个参数。
+$$
+f_{clk} = \frac{f_s}{D \cdot N}
+$$
 
-    sample_rate = 4000000000
-    decimation = 4</pre>
-<p class="small">当前正文支持段落、小标题和代码块。暂不支持直接粘贴图片、完整 Markdown 或公式渲染。熟悉代码时也可按 <a href="README.md">README 中的示例</a>手动编辑文章数据。</p>
-<div class="note"><strong>应用修改只保留在当前标签页。</strong>关闭或刷新前，请执行下一节的导出步骤。长文建议另存一份原稿。</div>
+```systemverilog
+assign transfer = valid &amp;&amp; ready;
+```</pre>
+<p>工具栏可以直接插入这些格式。代码块第一行的语言名还可以写 verilog、vhdl、matlab、tcl、python 等。段落之间空一行，正文不执行原始 HTML。</p>
 </section>
 <section id="save">
-<h2><span>02</span>把修改保存到博客，再生成发布包</h2>
-<h3>先保存和预览</h3>
+<h2><span>02</span>分清草稿、保存和发布</h2>
+<h3>还不想发布时</h3>
+<p>输入内容会自动暂存到当前浏览器。下次用同一个浏览器打开同一篇或「新建文章」，点「恢复未保存的草稿」。每篇文章有一个草稿位置，所有新文章共用一个新稿位置。清除浏览器数据或使用隐私窗口可能丢失草稿，长文请额外保留原稿。</p>
+<h3>准备好一篇文章时</h3>
 <ol>
-<li>点右上角<strong>导出 posts.js</strong>。下载文件含所有保留的文章。打开浏览器下载列表，确认下载完成。若浏览器改名为 <code>posts (1).js</code>，请以最新下载的文件为准。</li>
-<li>先把「个人博客」文件夹中原有的 <code>posts.js</code> 复制到单独的备份文件夹，再把下载的文件放进博客文件夹，确保文件名恰好是 <code>posts.js</code>。若有重名提示，确认备份无误后再替换。</li>
-<li>双击 <a href="index.html" target="_blank">index.html</a> 或按 Ctrl + F5 刷新已打开的博客。检查首页列表、文章正文、英文切换和搜索。重新打开编辑器，确认能看到新文章。下次写作从这份最新文件开始。</li>
+<li>按 <strong>Ctrl + S</strong> 或点「保存到本地」。编辑器会先在 <code>backups/</code> 留下旧文件，再更新博客根目录的 <code>posts.js</code>。保存不触发推送。</li>
+<li>点右上角「本地预览」，打开文章，检查中英文、图片、公式、代码和手机布局。若预览页已打开，请刷新。此时不会计入公网浏览量。</li>
+<li>可以连续保存多篇，最后统一发布。要移除示例，打开相应文章，点击「删除这篇文章」并确认，删除也会先在本地生效。</li>
 </ol>
-<p class="note warn"><strong>能在本地看到文章，只有你自己的电脑更新了。</strong>还需要打包并上传，读者才能看到。日期仅用于排序，填未来日期也会立即显示。草稿、账号、密钥和未公开资料请留在发布包之外。</p>
-<h3>在 Windows 中制作 ZIP</h3>
-<p>第一次可以查看随附的 <code>publish.zip</code>。它是交付时的快照，含三篇示例文章。<strong>只要改过内容，就要重新打包。</strong></p>
-<ol>
-<li>在博客文件夹中按住 Ctrl，逐一选中下列四个文件和一个文件夹。右键选择「压缩为 ZIP 文件」，也可在「发送到」中选择「压缩(zipped)文件夹」。</li>
-<li>用日期或版本号命名，例如 <code>publish-v2.zip</code>。打开压缩包，第一层应直接看到这些内容。</li>
-</ol>
-<pre>index.html
-style.css
-blog.js
-posts.js
-assets/    ← 整个图片文件夹</pre>
-<p>只上传这五项。不要把外层「个人博客」目录、旧源码包、编辑器、说明、备份或草稿一并上传。若压缩包里还要点开一层文件夹才能看到 <code>index.html</code>，请回到上一步重新选取。</p>
+<div class="note warn"><strong>推送会发布 posts.js 中的全部已保存内容。</strong> 日期只决定排序，填写未来日期也会立即显示。不要将尚未准备公开的内容保存到这份文件中。删除文章不会清除 Git 历史或已经提交过的图片。</div>
+<h3>直接打开 editor.html 有什么区别？</h3>
+<p>双击 HTML 只有离线编辑和导出功能。要直接保存、插图、查看统计和推送，需双击 <code>start-editor.cmd</code>。本机服务仅绑定 127.0.0.1，编辑器和说明页仍排除在 Workers 公网部署之外。</p>
 </section>
 <section id="deploy">
-<h2><span>03</span>首次发布到公网</h2>
-<p>推荐使用 <strong>Cloudflare Pages 的 Direct Upload</strong>。它支持在网页中拖入 ZIP，无需配置 Git、安装命令行工具或运行构建命令。当前博客只提供静态文件，可用免费方案和平台分配的 <code>pages.dev</code> 地址。</p>
+<h2><span>03</span>推送、确认上线、查看浏览量</h2>
 <ol>
-<li>打开 <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare 控制台</a>，注册或登录，按提示完成账号验证。进入 <strong>Workers &amp; Pages</strong>。</li>
-<li>点 <strong>Create application</strong>，找到 Pages 的 <strong>Get started</strong>，选择 <strong>Drag and drop your files</strong>。如果只看到 Worker 模板，先找页面中的 Pages 入口。</li>
-<li>输入项目名，例如 <code>xiangshi-blog</code>。若名称已被使用，换一个可用的名称。把刚核对过的 ZIP 拖进上传区，检查文件清单。</li>
-<li>确认文章可以公开，再点 <strong>Deploy site</strong> 或界面显示的 <strong>Save and Deploy</strong>。完成后，复制平台实际提供的正式网址，形如 <code>https://xiangshi-blog.pages.dev</code>。这是示例地址，尚未为你注册。</li>
-<li>手机关掉 Wi-Fi，用移动数据打开网址。点开文章，复制带 <code>#post/</code> 的完整链接，在另一个浏览器里直接打开。若主要读者在中国大陆，建议同时用读者常用的网络测试可达性和速度。</li>
+<li>在编辑器左侧点击「推送 GitHub」，核对文章总数后确认。若 GitHub 要求登录，请在官方页面完成授权。工具只提交 <code>posts.js</code> 和其中引用的编辑器插图，不会连同其他工作文件一起提交。</li>
+<li>看到「GitHub 已同步」及提交编号，说明代码已到 <a href="https://github.com/qianxingsdoke/blog" target="_blank" rel="noopener">qianxingsdoke/blog</a> 的 main 分支。Cloudflare Workers 随后自动部署，无需手动上传压缩包。</li>
+<li>编辑器会自动比对线上和本地的文章文件。看到「公网 posts.js 已与本地一致」后，打开 <a href="https://blog.1564750267.workers.dev/" target="_blank" rel="noopener">线上博客</a>，点开新文章确认图片和排版。若暂时不一致，可稍候点「检查线上版本」。</li>
+<li>要分享文章，复制浏览器地址栏里的完整链接，保留 <code>#post/</code> 后面的标识。</li>
 </ol>
-<h3>费用与域名怎么选</h3>
-<p>先使用免费地址即可。希望以后使用 <code>blog.example.com</code> 时，再注册或使用已有域名。域名通常需要按期续费。进入该项目的 <strong>Custom domains → Set up a custom domain</strong>，先在平台添加域名，再按提示配置解析。</p>
-<p>子域名可以在原 DNS 服务商添加 CNAME，目标填写平台分配的主机名，不带 https://。使用根域名如 <code>example.com</code> 时，需要按平台指引把该域名的 DNS 托管到 Cloudflare。无需填写家庭公网 IP。</p>
-<p class="note">如果已经确定想用 GitHub 提交后自动发布，建项目时就应选 Git 集成。直接上传项目后续改用 Git 集成需要新建项目。</p>
-<p class="small">官方依据　<a href="https://developers.cloudflare.com/pages/get-started/direct-upload/">直接上传与限制</a> · <a href="https://developers.cloudflare.com/pages/functions/pricing/">静态文件计费</a> · <a href="https://developers.cloudflare.com/pages/platform/limits/">免费方案额度</a> · <a href="https://developers.cloudflare.com/pages/configuration/custom-domains/">自定义域名</a></p>
+<h3>访问统计怎么看？</h3>
+<p>在本地编辑器点「查看浏览统计」，即可读取线上全站和每篇文章的累计、今日数据。读者也能看到页脚浏览量及文章日期旁的阅读量。<a href="https://blog.1564750267.workers.dev/api/views" target="_blank" rel="noopener">汇总数据</a>为公开只读查询，不包含个人访问明细。</p>
+<p>统计从功能上线开始。打开或刷新页面，以及在首页、文章详情、关于页之间切换会计数。筛选专栏、切换语言不重复计数。今日按北京时间零点重新计算。它表示浏览次数，不能当作独立访客数。刷新、自动访问、拦截脚本与网络失败均会影响数字。计数服务只保存汇总数和日期。</p>
+<p class="note">当前网址使用 Cloudflare 免费提供的 workers.dev 子域名。以后持有自己的域名并接入 Cloudflare 后，可在 Workers &amp; Pages → blog → Settings → Domains &amp; Routes 中添加 Custom Domain。保留原网址，或同步修改编辑器、指南和 studio.py 中的线上地址。</p>
 </section>
 <section id="manage">
-<h2><span>04</span>以后每次更新，沿用同一个项目</h2>
-<p class="note"><strong>应用修改 → 导出并替换 posts.js → 本地预览 → 重新打包 → 在原项目部署。</strong></p>
-<ol>
-<li>打开 Cloudflare 控制台，进入 Workers &amp; Pages，选中已有的博客项目。</li>
-<li>选择 <strong>Create a new deployment</strong>。要更新正式网址就选 <strong>Production</strong>，上传新制作的完整 ZIP 并确认部署。只传 <code>posts.js</code> 会缺少其他站点文件。</li>
-<li>若先选 <strong>Preview</strong>，请通过预览链接检查页面。预览链接也可能被他人访问。确认无误后，再用同一份包创建 Production 部署。</li>
-<li>打开原来的正式网址，按 Ctrl + F5 刷新。确认新文章可读、旧文章链接仍然有效，保留这份 ZIP 以便恢复。</li>
-</ol>
-<h3>常见问题</h3>
-<p><strong>本地看不到新文章。</strong> 检查导出前是否点过「应用修改」，下载文件是否放到了与 <code>index.html</code> 同级的目录，文件名是否变成了 <code>posts.js.txt</code> 或 <code>posts (1).js</code>。</p>
-<p><strong>线上还是旧文章。</strong> 检查上传的是最新 ZIP、目标环境是 Production，且访问的是项目正式地址。若首页打不开，检查 ZIP 根目录。若图片不见了，核对 <code>assets</code> 目录及文件名大小写。</p>
-<p><strong>发错了怎么撤回？</strong> 在项目的 <strong>Deployments</strong> 列表中，找到仍保留且正常的旧生产版本，点右侧「⋯」，选择 <strong>Rollback to this deployment</strong> 并确认。若没有可回退版本，用备份 ZIP 再部署一次。线上回退不会更改本地文件，记得同时修正本地稿件。</p>
-<p><strong>想换电脑写作。</strong> 复制最新的博客项目文件夹，确保带上编辑器和最新的 <code>posts.js</code>。避免在两台电脑上同时编辑旧副本，后一次整文件替换可能覆盖另一台的新增内容。</p>
-<p class="small">官方依据　<a href="https://developers.cloudflare.com/pages/get-started/direct-upload/">创建新部署</a> · <a href="https://developers.cloudflare.com/pages/configuration/rollbacks/">恢复旧版本</a> · <a href="https://developers.cloudflare.com/pages/get-started/git-integration/">Git 集成</a></p>
+<h2><span>04</span>常见问题与恢复</h2>
+<h3>启动后窗口提示错误</h3>
+<p>请在已连接 GitHub 的原始项目文件夹里操作。启动器需要安装 Python 3.10 或更新版本，以及 Git。若 8765 端口已经占用，先检查是否已打开一个编辑器窗口。不要同时运行多个副本。</p>
+<h3>提示远端有新提交或本地文件已变化</h3>
+<p>先复制未保存的草稿，备份当前 <code>posts.js</code> 和 <code>assets/uploads/</code>。核对 GitHub 上的改动，确认同步后重开编辑器再继续。工具不会强制覆盖远端。若仅因网络中断导致推送失败，可恢复网络后再次点击推送。</p>
+<h3>推送成功但页面没更新</h3>
+<p>先在 <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare 控制台</a> 的 Workers &amp; Pages → blog → Builds 查看最近一次构建和提交号。若构建成功，按 Ctrl + F5 刷新线上博客，再检查文章链接。编辑器只自动比对文章数据文件，图片显示需要在网页检查。</p>
+<h3>误删文章如何恢复？</h3>
+<p>先复制当前文件留底。若只想恢复单篇，从 <code>backups/</code> 里找到删除前的版本，复制相应内容重新填写。若要整体恢复，将备份复制回博客根目录并改名为 <code>posts.js</code>，重新打开编辑器检查结果，再决定是否推送。整体恢复会替换该版本之后的全部文章改动。</p>
+<p class="small">相关文档　<a href="https://developers.cloudflare.com/workers/ci-cd/builds/">Workers 自动部署</a> · <a href="https://developers.cloudflare.com/workers/configuration/routing/custom-domains/">自定义域名</a> · <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">计数服务额度</a></p>
 </section>
-<footer><a href="#top">返回顶部 ↑</a>　·　按 Ctrl + P 可打印或另存为 PDF。操作入口与计费以平台当前文档为准。</footer>
+<footer><a href="#top">返回顶部 ↑</a>　·　按 Ctrl + P 可打印或另存为 PDF。</footer>
 </main>
 </html>

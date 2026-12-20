@@ -55,12 +55,8 @@ function renderPosts() {
 }
 
 function renderArticle(post) {
-  const body = post.body[lang].map(line => {
-    if (line.startsWith("## ")) return `<h2>${escapeText(line.slice(3))}</h2>`;
-    if (line.startsWith("    ")) return `<pre><code>${escapeText(line.replace(/^    /gm, ""))}</code></pre>`;
-    return `<p>${escapeText(line)}</p>`;
-  }).join("");
-  const link = post.source ? `<a class="source" href="${post.source[1]}" target="_blank" rel="noopener noreferrer">${t("参考资料", "Reference")} · ${escapeText(post.source[0])} ↗</a>` : "";
+  const body = renderMarkdown(post.body[lang].join("\n\n"));
+  const link = post.source && /^https?:\/\//i.test(post.source[1]) ? `<a class="source" href="${escapeText(post.source[1]).replaceAll('"',"&quot;")}" target="_blank" rel="noopener noreferrer">${t("参考资料", "Reference")} · ${escapeText(post.source[0])} ↗</a>` : "";
   detail.innerHTML = `
     <a class="back" href="${filter === "all" ? "#articles" : "#topic/" + filter}">${icon("arrow", "left")}${t("返回文章列表", "Back to articles")}</a>
     <article>
@@ -68,8 +64,9 @@ function renderArticle(post) {
       <div class="meta">
         <a class="category" href="#topic/${post.topic}">${topics[post.topic].name[lang]}</a>
         <time>${post.date}</time>
+        <span id="reads" hidden></span>
       </div>
-      ${body}${link}
+      <div class="prose">${body}</div>${link}
     </article>`;
 }
 
@@ -99,6 +96,30 @@ function updateNav() {
   }
 }
 
+let lastPage = "", counts;
+function displayCounts(){
+  if(!counts) return;
+  const total = counts.total.toLocaleString(), today = counts.today.toLocaleString();
+  $("#views").hidden = false;
+  $("#views").textContent = t(`浏览量  ${total}  ·  今日 ${today}`, `${total} views  ·  ${today} today`);
+  if($("#reads") && counts.page === lastPage){
+    $("#reads").hidden = false;
+    $("#reads").textContent = t(`${counts.reads} 次阅读`, `${counts.reads} views`);
+  }
+}
+async function recordView(page){
+  if(location.protocol !== "https:" || document.prerendering) return;
+  if(page === lastPage) return displayCounts();
+  lastPage = page;
+  try {
+    const response = await fetch("/api/views", {method:"POST",headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({page}), cache:"no-store", credentials:"omit", signal:AbortSignal.timeout(7000)});
+    if(!response.ok || lastPage !== page) return;
+    const next = await response.json();
+    if(next.page === lastPage && Number.isInteger(next.total)){counts=next; displayCounts()}
+  } catch { /* Statistics are optional on offline and static mirrors. */ }
+}
+document.addEventListener("prerenderingchange",()=>route(false),{once:true});
 function route(shouldScroll = true) {
   const [section, key] = location.hash.slice(1).split("/");
   const post = section === "post" && posts.find(p => p.id === key);
@@ -114,6 +135,7 @@ function route(shouldScroll = true) {
   }
   const name = t("陈向世 · Chen Xiangshi", "Chen Xiangshi · 陈向世");
   document.title = isDetail ? detail.querySelector("h1").textContent + " | " + name : name;
+  recordView(post ? "post/"+post.id : isDetail ? "about" : "home");
   if (shouldScroll) {
     if (isDetail) detail.focus({preventScroll:true});
     const target = section === "topics" ? $("#topics") :

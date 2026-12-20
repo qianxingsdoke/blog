@@ -3,6 +3,10 @@
 /posts.js.bak
 /posts (*).js
 /backups/
+__pycache__/
+.wrangler/
+node_modules/
+*.tmp
 
 # Local settings
 .env

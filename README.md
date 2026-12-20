@@ -4,9 +4,13 @@
 
 ## 本地编辑与发布
 
-双击 [guide.html](guide.html) 阅读图文排版的操作指南。用 [editor.html](editor.html) 新增、修改、删除和预览文章。应用修改后，导出完整的 `posts.js`，备份并替换项目内的同名文件，再刷新本地博客。编辑器不自动保存到磁盘或发布到公网。
+双击 [start-editor.cmd](start-editor.cmd) 启动本机编辑器，需要 Python 3.10+、Git 和原始仓库。详见 [使用说明](guide.html)。仅打开 [editor.html](editor.html) 时可离线编辑并导出备份。
 
-只把 `index.html`、`style.css`、`blog.js`、`posts.js` 和 `assets` 文件夹打包上传。初始的 `publish.zip` 包含三篇示例文章，修改后需要重新打包。
+1. 写文章，按 Ctrl + S 写入 `posts.js`，旧版自动备份到 `backups/`。
+2. 打开本地预览，确认全部已保存文章可以公开后，点「推送 GitHub」。
+3. 等待 Cloudflare Workers 部署完成，编辑器会比对公网文章文件。前往 [博客](https://blog.1564750267.workers.dev/) 核对排版。
+
+插图保存在 `assets/uploads/`。发布工具只提交文章数据及引用的插图。正文使用 [markdown-it](assets/vendor/markdown/LICENSE)、[KaTeX](assets/vendor/katex/LICENSE) 和 [Highlight.js](assets/vendor/highlight/LICENSE) 在本地和线上共用同一份渲染代码。
 
 ## 手动编辑文章数据（可选）
 
@@ -36,7 +40,7 @@
 
 在 [index.html](index.html) 中改姓名和简介，在 [blog.js](blog.js) 的 `renderAbout` 中改个人介绍。样式在 [style.css](style.css) 中。
 
-将 `index.html`、`style.css`、`posts.js`、`blog.js` 和整个 `assets` 文件夹按原目录结构上传至静态空间即可发布。无需构建或安装依赖。公开发布前，请先确认示例文字和日期符合你的实际情况。
+Workers 通过 `wrangler.jsonc` 配置，用 `.assetsignore` 排除本地工具。静态部分可离线使用。线上 `/api/views` 使用 SQLite Durable Object 保存累计和北京时间当日浏览次数，GET 返回公开汇总，POST 由阅读页面触发。删除旧版部署包或直接上传 ZIP 均不能代替 Workers 自动部署。
 
 ## 设计素材
 

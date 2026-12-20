@@ -9,6 +9,17 @@
   <link rel="icon" href="assets/orbit.svg">
   <link rel="preload" href="assets/earth.webp" as="image">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/vendor/highlight/styles/github-dark.min.css">
+  <link rel="stylesheet" href="assets/reading.css">
+  <script defer src="assets/vendor/markdown/markdown-it.umd.min.js"></script>
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/highlight/highlight.min.js"></script>
+  <script defer src="assets/vendor/highlight/languages/verilog.min.js"></script>
+  <script defer src="assets/vendor/highlight/languages/vhdl.min.js"></script>
+  <script defer src="assets/vendor/highlight/languages/matlab.min.js"></script>
+  <script defer src="assets/vendor/highlight/languages/tcl.min.js"></script>
+  <script defer src="assets/reading.js"></script>
   <script defer src="posts.js"></script>
   <script defer src="blog.js"></script>
 </head>
@@ -63,6 +74,7 @@
   <main class="wrap detail" hidden id="detail" tabindex="-1"></main>
   <footer class="wrap">
     <span>© <span id="year"></span> Chen Xiangshi</span>
+    <span id="views" hidden></span>
     <a id="top" href="#home"><span data-en="Back to top">回到顶部</span><svg class="up"><use href="#arrow"/></svg></a>
   </footer>
   <dialog aria-labelledby="search-label">

@@ -1,7 +1,14 @@
 {
   "name": "blog",
+  "main": "worker.mjs",
   "compatibility_date": "2026-01-01",
+  "durable_objects": {
+    "bindings": [{ "name": "COUNTER", "class_name": "PageViews" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PageViews"] }],
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "directory": "./",
     "not_found_handling": "none"
   }
