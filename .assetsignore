@@ -1,0 +1,20 @@
+# Local editing tools and documentation
+editor.html
+guide.html
+README.md
+image-prompts.md
+preview/
+
+# Source control, packaging, and local files
+.git/
+.gitignore
+.assetsignore
+.wrangler/
+wrangler.jsonc
+wrangler.toml
+node_modules/
+*.zip
+*.bak
+posts (*).js
+backups/
+.env*
