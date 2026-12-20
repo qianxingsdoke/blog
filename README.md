@@ -1,4 +1,4 @@
-# 陈向世 · Chen Xiangshi
+# 陈 · Chen Xiangshi
 
 双击 [index.html](index.html) 即可在浏览器中打开博客。整个站点可离线浏览，文章末尾的外部参考链接需要联网。点击右上角的放大镜或按 Ctrl + K 搜索中英文标题、正文和专栏名。
 
