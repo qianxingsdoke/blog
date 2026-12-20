@@ -134,15 +134,23 @@ def publish():
     return {"commit":head[:8]}
 
 
+def public_file(path):
+    req = urllib.request.Request(SITE + path, headers={
+        "User-Agent": "Xiangshi-Blog-Editor/1.0 (+https://github.com/qianxingsdoke/blog)",
+        "Accept": "*/*"
+    })
+    return urllib.request.urlopen(req, timeout=12)
+
+
 def live():
-    with urllib.request.urlopen(SITE+"/posts.js?check="+secrets.token_hex(6),timeout=12) as response:
+    with public_file("/posts.js?check="+secrets.token_hex(6)) as response:
         content = response.read(LIMIT+1)
     clean = lambda text: text.replace(b"\r\n",b"\n")
     return {"live":clean(content)==clean(DATA.read_bytes())}
 
 
 def statistics():
-    with urllib.request.urlopen(SITE+"/api/views",timeout=12) as response:
+    with public_file("/api/views") as response:
         return json.loads(response.read(1024*1024))
 
 

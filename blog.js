@@ -101,10 +101,10 @@ function displayCounts(){
   if(!counts) return;
   const total = counts.total.toLocaleString(), today = counts.today.toLocaleString();
   $("#views").hidden = false;
-  $("#views").textContent = t(`浏览量  ${total}  ·  今日 ${today}`, `${total} views  ·  ${today} today`);
+  $("#views").textContent = t(`浏览量  ${total}  ·  今日 ${today}`, `${total} ${counts.total === 1 ? "view" : "views"}  ·  ${today} today`);
   if($("#reads") && counts.page === lastPage){
     $("#reads").hidden = false;
-    $("#reads").textContent = t(`${counts.reads} 次阅读`, `${counts.reads} views`);
+    $("#reads").textContent = t(`${counts.reads} 次阅读`, `${counts.reads} ${counts.reads === 1 ? "view" : "views"}`);
   }
 }
 async function recordView(page){
