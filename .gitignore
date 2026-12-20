@@ -1,0 +1,11 @@
+# Local distribution archives and article backups
+/*.zip
+/posts.js.bak
+/posts (*).js
+/backups/
+
+# Local settings
+.env
+.env.*
+Thumbs.db
+.DS_Store

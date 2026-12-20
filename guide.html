@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/orbit.svg">
+<title>个人博客编辑与公网发布指南 · 陈向世</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#212830;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+header{color:white;background:linear-gradient(90deg,#000 10%,#000a 63%,#0001),#000 url(assets/earth.webp) center 59% / cover}
+header>div,main,nav{max-width:900px;width:90%;margin:auto}
+header>div{padding:42px 0}
+h1{font-size:clamp(26px,4vw,40px);margin:28px 0 8px;line-height:1.28}
+header p{color:#e0e7f0;margin:0;max-width:650px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
+nav,.links{display:flex;gap:12px 23px;flex-wrap:wrap;align-items:center}
+.links{margin-top:22px}
+.links a{color:#fff}
+.links a:first-child{color:#101820;background:white;padding:7px 19px;border-radius:28px;font-weight:600}
+a{color:#12589b;text-decoration:none}a:hover{text-decoration:underline}
+nav{padding:20px 0;font-size:15px}
+section{background:white;border:1px solid #e3e7eb;border-radius:16px;margin-bottom:20px;padding:clamp(21px,4vw,40px)}
+h2{font-size:24px;margin:0 0 16px;line-height:1.4}h2 span{color:#4979a9;margin-right:12px;font:18px Consolas,monospace}
+h3{font-size:18px;margin:24px 0 6px}
+p{margin:8px 0 14px}
+ol,ul{padding-left:1.45em;margin:10px 0}
+li{margin-bottom:8px;padding-left:5px}
+li::marker{font-weight:600;color:#426e9a}
+code,pre{background:#f2f5f8;font:15px/1.7 Consolas,"Microsoft YaHei",monospace;border-radius:5px;overflow-wrap:anywhere}
+code{padding:2px 5px}
+pre{padding:16px 20px;white-space:pre-wrap;border-left:3px solid #94b1ce}
+.note{padding:14px 18px;background:#edf5fd;border-radius:9px;margin:18px 0 0}
+.warn{background:#fff5e6}
+.small{font-size:14px;color:#52606e}
+footer{font-size:14px;margin:25px 0 50px;color:#46505d}
+@media print{
+@page{margin:16mm}
+body{background:white;font-size:10.5pt;line-height:1.55}
+header,header p{background:none;color:#111}
+header>div,main{width:100%;padding:0}
+h1{margin:0 0 10px;font-size:22pt}
+nav,.links,.brand,footer{display:none}
+section{padding:0;border:none;margin:18px 0 0}
+section+section{break-before:page}
+h2{font-size:17pt}h3{font-size:13pt;margin:16px 0 4px}
+li,pre,.note{break-inside:avoid}
+code,pre,.small{font-size:10pt}
+}
+</style>
+<header id="top"><div>
+<div class="brand"><img src="assets/orbit.svg" width="32" alt="">陈向世　/　Xiangshi</div>
+<h1>个人博客编辑与公网发布指南</h1>
+<p>这是一套静态博客。文章保存在本机，托管平台负责让读者访问。用免费方案起步，无需购买服务器、申请公网 IP 或保持电脑开机。</p>
+<div class="links"><a href="editor.html" target="_blank">打开本地编辑器 ↗</a><a href="index.html" target="_blank">预览博客 ↗</a></div>
+</div></header>
+<nav><a href="#write">01　写文章</a><a href="#save">02　保存与打包</a><a href="#deploy">03　首次上线</a><a href="#manage">04　更新与恢复</a></nav>
+<main>
+<section id="write">
+<h2><span>01</span>写第一篇文章</h2>
+<p>在电脑的「个人博客」文件夹里，双击 <a href="editor.html" target="_blank">editor.html</a>。编辑器会读取旁边的 <code>posts.js</code>。博客没有在线管理后台或远程写入 API，读者也不会看到编辑入口。</p>
+<ol>
+<li>点<strong>新建文章</strong>，选 RFSoC 学习、数字 IC 验证或 AI 时代设想。也可以点左侧已有标题，直接修改旧文。</li>
+<li>填写日期和链接标识。标识可用 <code>rfsoc-01</code>，对应文章链接末尾的 <code>#post/rfsoc-01</code>。用小写英文、数字和短横线，不能重复。已有文章的标识会锁定，修改标题不会影响原链接。</li>
+<li>填写标题、摘要和正文。摘要显示在文章列表中。正文段落间空一行，小标题以 <code>## </code> 开头，代码每行开头留四个半角空格。</li>
+<li>展开<strong>预览中文正文</strong>检查排版。需要英文时展开「英文版」，空着的字段将沿用中文。修改双语旧文时，请同步检查原有英文。文末可添一条参考资料，名称和网址要一起填写。</li>
+<li>点<strong>应用修改</strong>。左侧出现新标题后，可以继续编辑下一篇。要移除示例文章，选中它，点「删除这篇文章」并确认。</li>
+</ol>
+<h3>可复制的正文示例</h3>
+<pre>今天先记录采样参数，方便下次复现实验。
+
+## 采样配置
+
+下面是用于核对数据速率的两个参数。
+
+    sample_rate = 4000000000
+    decimation = 4</pre>
+<p class="small">当前正文支持段落、小标题和代码块。暂不支持直接粘贴图片、完整 Markdown 或公式渲染。熟悉代码时也可按 <a href="README.md">README 中的示例</a>手动编辑文章数据。</p>
+<div class="note"><strong>应用修改只保留在当前标签页。</strong>关闭或刷新前，请执行下一节的导出步骤。长文建议另存一份原稿。</div>
+</section>
+<section id="save">
+<h2><span>02</span>把修改保存到博客，再生成发布包</h2>
+<h3>先保存和预览</h3>
+<ol>
+<li>点右上角<strong>导出 posts.js</strong>。下载文件含所有保留的文章。打开浏览器下载列表，确认下载完成。若浏览器改名为 <code>posts (1).js</code>，请以最新下载的文件为准。</li>
+<li>先把「个人博客」文件夹中原有的 <code>posts.js</code> 复制到单独的备份文件夹，再把下载的文件放进博客文件夹，确保文件名恰好是 <code>posts.js</code>。若有重名提示，确认备份无误后再替换。</li>
+<li>双击 <a href="index.html" target="_blank">index.html</a> 或按 Ctrl + F5 刷新已打开的博客。检查首页列表、文章正文、英文切换和搜索。重新打开编辑器，确认能看到新文章。下次写作从这份最新文件开始。</li>
+</ol>
+<p class="note warn"><strong>能在本地看到文章，只有你自己的电脑更新了。</strong>还需要打包并上传，读者才能看到。日期仅用于排序，填未来日期也会立即显示。草稿、账号、密钥和未公开资料请留在发布包之外。</p>
+<h3>在 Windows 中制作 ZIP</h3>
+<p>第一次可以查看随附的 <code>publish.zip</code>。它是交付时的快照，含三篇示例文章。<strong>只要改过内容，就要重新打包。</strong></p>
+<ol>
+<li>在博客文件夹中按住 Ctrl，逐一选中下列四个文件和一个文件夹。右键选择「压缩为 ZIP 文件」，也可在「发送到」中选择「压缩(zipped)文件夹」。</li>
+<li>用日期或版本号命名，例如 <code>publish-v2.zip</code>。打开压缩包，第一层应直接看到这些内容。</li>
+</ol>
+<pre>index.html
+style.css
+blog.js
+posts.js
+assets/    ← 整个图片文件夹</pre>
+<p>只上传这五项。不要把外层「个人博客」目录、旧源码包、编辑器、说明、备份或草稿一并上传。若压缩包里还要点开一层文件夹才能看到 <code>index.html</code>，请回到上一步重新选取。</p>
+</section>
+<section id="deploy">
+<h2><span>03</span>首次发布到公网</h2>
+<p>推荐使用 <strong>Cloudflare Pages 的 Direct Upload</strong>。它支持在网页中拖入 ZIP，无需配置 Git、安装命令行工具或运行构建命令。当前博客只提供静态文件，可用免费方案和平台分配的 <code>pages.dev</code> 地址。</p>
+<ol>
+<li>打开 <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare 控制台</a>，注册或登录，按提示完成账号验证。进入 <strong>Workers &amp; Pages</strong>。</li>
+<li>点 <strong>Create application</strong>，找到 Pages 的 <strong>Get started</strong>，选择 <strong>Drag and drop your files</strong>。如果只看到 Worker 模板，先找页面中的 Pages 入口。</li>
+<li>输入项目名，例如 <code>xiangshi-blog</code>。若名称已被使用，换一个可用的名称。把刚核对过的 ZIP 拖进上传区，检查文件清单。</li>
+<li>确认文章可以公开，再点 <strong>Deploy site</strong> 或界面显示的 <strong>Save and Deploy</strong>。完成后，复制平台实际提供的正式网址，形如 <code>https://xiangshi-blog.pages.dev</code>。这是示例地址，尚未为你注册。</li>
+<li>手机关掉 Wi-Fi，用移动数据打开网址。点开文章，复制带 <code>#post/</code> 的完整链接，在另一个浏览器里直接打开。若主要读者在中国大陆，建议同时用读者常用的网络测试可达性和速度。</li>
+</ol>
+<h3>费用与域名怎么选</h3>
+<p>先使用免费地址即可。希望以后使用 <code>blog.example.com</code> 时，再注册或使用已有域名。域名通常需要按期续费。进入该项目的 <strong>Custom domains → Set up a custom domain</strong>，先在平台添加域名，再按提示配置解析。</p>
+<p>子域名可以在原 DNS 服务商添加 CNAME，目标填写平台分配的主机名，不带 https://。使用根域名如 <code>example.com</code> 时，需要按平台指引把该域名的 DNS 托管到 Cloudflare。无需填写家庭公网 IP。</p>
+<p class="note">如果已经确定想用 GitHub 提交后自动发布，建项目时就应选 Git 集成。直接上传项目后续改用 Git 集成需要新建项目。</p>
+<p class="small">官方依据　<a href="https://developers.cloudflare.com/pages/get-started/direct-upload/">直接上传与限制</a> · <a href="https://developers.cloudflare.com/pages/functions/pricing/">静态文件计费</a> · <a href="https://developers.cloudflare.com/pages/platform/limits/">免费方案额度</a> · <a href="https://developers.cloudflare.com/pages/configuration/custom-domains/">自定义域名</a></p>
+</section>
+<section id="manage">
+<h2><span>04</span>以后每次更新，沿用同一个项目</h2>
+<p class="note"><strong>应用修改 → 导出并替换 posts.js → 本地预览 → 重新打包 → 在原项目部署。</strong></p>
+<ol>
+<li>打开 Cloudflare 控制台，进入 Workers &amp; Pages，选中已有的博客项目。</li>
+<li>选择 <strong>Create a new deployment</strong>。要更新正式网址就选 <strong>Production</strong>，上传新制作的完整 ZIP 并确认部署。只传 <code>posts.js</code> 会缺少其他站点文件。</li>
+<li>若先选 <strong>Preview</strong>，请通过预览链接检查页面。预览链接也可能被他人访问。确认无误后，再用同一份包创建 Production 部署。</li>
+<li>打开原来的正式网址，按 Ctrl + F5 刷新。确认新文章可读、旧文章链接仍然有效，保留这份 ZIP 以便恢复。</li>
+</ol>
+<h3>常见问题</h3>
+<p><strong>本地看不到新文章。</strong> 检查导出前是否点过「应用修改」，下载文件是否放到了与 <code>index.html</code> 同级的目录，文件名是否变成了 <code>posts.js.txt</code> 或 <code>posts (1).js</code>。</p>
+<p><strong>线上还是旧文章。</strong> 检查上传的是最新 ZIP、目标环境是 Production，且访问的是项目正式地址。若首页打不开，检查 ZIP 根目录。若图片不见了，核对 <code>assets</code> 目录及文件名大小写。</p>
+<p><strong>发错了怎么撤回？</strong> 在项目的 <strong>Deployments</strong> 列表中，找到仍保留且正常的旧生产版本，点右侧「⋯」，选择 <strong>Rollback to this deployment</strong> 并确认。若没有可回退版本，用备份 ZIP 再部署一次。线上回退不会更改本地文件，记得同时修正本地稿件。</p>
+<p><strong>想换电脑写作。</strong> 复制最新的博客项目文件夹，确保带上编辑器和最新的 <code>posts.js</code>。避免在两台电脑上同时编辑旧副本，后一次整文件替换可能覆盖另一台的新增内容。</p>
+<p class="small">官方依据　<a href="https://developers.cloudflare.com/pages/get-started/direct-upload/">创建新部署</a> · <a href="https://developers.cloudflare.com/pages/configuration/rollbacks/">恢复旧版本</a> · <a href="https://developers.cloudflare.com/pages/get-started/git-integration/">Git 集成</a></p>
+</section>
+<footer><a href="#top">返回顶部 ↑</a>　·　按 Ctrl + P 可打印或另存为 PDF。操作入口与计费以平台当前文档为准。</footer>
+</main>
+</html>

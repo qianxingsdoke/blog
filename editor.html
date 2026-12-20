@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>本地文章编辑器 · 陈向世</title>
+<link rel="icon" href="assets/orbit.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08090b;color:#f4f5f8;font:15px/1.65 "Microsoft YaHei",sans-serif;color-scheme:dark}
+header,main{width:min(1100px,92%);margin:auto}
+header,nav,.actions,.heading{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header,.heading{justify-content:space-between}
+header{padding:25px 0;border-bottom:1px solid #30343a}
+strong{display:flex;align-items:center;gap:10px;font-size:19px}
+a{color:#b8d9ff;text-decoration:none}a:hover{text-decoration:underline}
+main{display:grid;grid-template-columns:245px 1fr;gap:44px;padding:38px 0 80px}
+aside,form,label,.fields>*{min-width:0}
+button,input,textarea,select{font:inherit;color:inherit;background:#12151a;border:1px solid #34383f;border-radius:9px}
+button{cursor:pointer;padding:8px 18px}button:hover{border-color:#a1c8ef}
+button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #98cafc;outline-offset:2px}
+.primary{color:#0d1116;background:#f6f8fb;font-weight:600}
+#list button{width:100%;text-align:left;padding:13px;margin-top:10px;background:none;line-height:1.6;overflow-wrap:anywhere}
+#list button[aria-current=true]{border-color:#7ca9d8;background:#14202d}
+small{display:block;color:#a2afc2;font-size:13px}
+h1{margin:0;font-size:25px}
+label,summary{display:block;margin:15px 0 0;color:#dce2ec}
+input,textarea,select{width:100%;padding:10px 12px;margin-top:5px}
+textarea{resize:vertical;display:block;min-height:95px}
+.fields{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:14px}
+.refs{grid-template-columns:1fr 2fr}
+p{color:#b6bdc7;font-size:14px}
+summary{cursor:pointer;color:#b8d9ff;display:list-item}
+.actions{margin-top:24px}
+#remove{color:#ffb4ad;background:none;border:none;margin-left:auto}
+#status{color:#b8d9ff;background:#101b28;padding:11px 15px;border-radius:8px;margin:14px 0}
+#preview{border:1px solid #333941;padding:18px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
+#preview p{color:#ddd;font-size:16px;line-height:1.9}
+pre{overflow:auto;background:#12151a;padding:16px}
+@media(max-width:800px){main,.fields{grid-template-columns:1fr;gap:4px}aside{margin-bottom:18px}#list{display:flex;gap:8px;overflow:auto}#list button{min-width:210px;font-size:13px}.actions{gap:8px}button{padding:9px 12px}}
+</style>
+<header>
+<strong><img src="assets/orbit.svg" width="34" alt="">Xiangshi　·　本地编辑</strong>
+<nav><a href="guide.html" target="_blank">写作与发布说明 ↗</a><a href="index.html" target="_blank">查看本地博客 ↗</a></nav>
+</header>
+<main>
+<aside>
+<button type="button" id="add">＋ 新建文章</button>
+<div id="list"></div>
+<p>此处编辑整本博客的文章。切换文章前先点「应用修改」。全部改完后导出一次即可。</p>
+<p>导出只会下载文件。请先备份，再用下载的文件替换博客目录中的 posts.js。编辑器不会联网发布。</p>
+</aside>
+<form id="edit" autocomplete="off">
+<div class="heading"><h1 id="heading">新建文章</h1><button type="button" class="primary" id="export" disabled>导出 posts.js</button></div>
+<p id="status" role="status">正在读取同目录下的 posts.js。若一直停留在这里，请检查该文件。</p>
+<div class="fields">
+<label>所属专栏<select id="topic"></select></label>
+<label>文章日期<input type="date" required id="date"></label>
+<label>链接标识<input id="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="rfsoc-01" title="小写英文字母、数字，单词之间可用短横线"></label>
+</div>
+<label>标题<input id="title" required placeholder="例如：我的第一次 RFSoC 采样"></label>
+<label>摘要<input id="summary" required placeholder="用一句话说清这篇文章要解决的问题"></label>
+<label>正文<textarea rows="10" id="body" required placeholder="段落间空一行。小标题独占一段，开头写 ## 和一个空格。"></textarea></label>
+<p>代码块每行开头留四个半角空格。标题、段落、代码块之间各空一行。</p>
+<details id="translation">
+<summary>英文版（可选，留空的字段沿用中文）</summary>
+<label>English title<input id="enTitle"></label>
+<label>Summary<input id="enSummary"></label>
+<label>Body<textarea id="enBody" rows="9"></textarea></label>
+</details>
+<div class="fields refs">
+<label>参考资料名称（可选）<input id="ref"></label>
+<label>参考资料网址（可选）<input type="url" id="url" pattern="https?://.+" placeholder="https://…"></label>
+</div>
+<details id="show"><summary>预览中文正文</summary><div id="preview"></div></details>
+<div class="actions">
+<button class="primary" type="submit">应用修改</button>
+<button type="reset">还原本次填写</button>
+<button type="button" id="remove" hidden>删除这篇文章</button>
+</div>
+</form>
+</main>
+<script src="posts.js"></script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const form = el("edit");
+const items = posts.slice();
+let selected = null, dirty = false, pending = false;
+for(const [key, topic] of Object.entries(topics)) el("topic").add(new Option(topic.name[0], key));
+function status(message){el("status").textContent=message}
+function showList(){
+  el("list").replaceChildren();
+  for(const article of [...items].sort((a,b)=>b.date.localeCompare(a.date))){
+    const button=document.createElement("button");
+    button.textContent=article.title[0];
+    const info=document.createElement("small");
+    info.textContent=article.date+" · "+topics[article.topic].name[0];
+    button.prepend(info);
+    button.setAttribute("aria-current",String(article===selected));
+    button.onclick=()=>openArticle(article);
+    el("list").append(button);
+  }
+}
+function openArticle(article){
+  if(dirty && !confirm("放弃表单里尚未应用的修改？"))return;
+  selected=article;
+  const today=new Date();
+  today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
+  const values={
+    topic:article?.topic||Object.keys(topics)[0],date:article?.date||today.toISOString().slice(0,10),
+    slug:article?.id,title:article?.title[0],summary:article?.summary[0],body:article?.body[0].join("\n\n"),
+    ref:article?.source?.[0],url:article?.source?.[1]
+  };
+  for(const key of ["title","summary","body"]){
+    const field=article?.[key];
+    const english=field && JSON.stringify(field[0])!==JSON.stringify(field[1]) ? field[1] : "";
+    values["en"+key[0].toUpperCase()+key.slice(1)]=Array.isArray(english)?english.join("\n\n"):english;
+  }
+  for(const [id,value] of Object.entries(values))el(id).value=value||"";
+  el("slug").readOnly=!!article;
+  el("heading").textContent=article?"修改文章":"新建文章";
+  el("translation").open=!!(values.enTitle||values.enSummary||values.enBody);
+  el("show").open=false;
+  el("remove").hidden=!article;
+  dirty=false;
+  status(pending?"有修改尚未导出。完成后请点「导出 posts.js」。":"已载入 "+items.length+" 篇文章。新文章的链接标识可用 rfsoc-01，发布后保持不变。");
+  showList();
+  window.scrollTo(0,0);
+}
+function paragraphs(id){
+  return el(id).value.split(/\n[ \t]*\n+/).filter(p=>p.trim()).map(p=>p.startsWith("    ")?p.trimEnd():p.trim().replace(/\n/g," "));
+}
+function preview(){
+  const out=el("preview");
+  out.replaceChildren();
+  for(const p of paragraphs("body")){
+    const code=p.startsWith("    "), heading=p.startsWith("## ");
+    const line=document.createElement(code?"pre":heading?"h3":"p");
+    line.textContent=code?p.replace(/^    /gm,""):heading?p.slice(3):p;
+    out.append(line);
+  }
+}
+el("show").ontoggle=preview;
+form.oninput=()=>{
+  dirty=true;
+  status("表单已改动。请先应用修改，再导出文章文件。");
+  if(el("show").open)preview();
+};
+form.onsubmit=e=>{
+  e.preventDefault();
+  const val=id=>el(id).value.trim();
+  const id=val("slug");
+  if(items.some(p=>p!==selected && p.id===id))return alert("这个链接标识已经使用过，请换一个。");
+  if(!val("title")||!val("summary")||!val("body"))return alert("请填写标题、摘要和正文。");
+  if(!!val("url")!==!!val("ref"))return alert("参考资料名称和网址需要同时填写，也可以同时留空。");
+  const cn=paragraphs("body"), en=paragraphs("enBody");
+  const article={
+    id,topic:val("topic"),date:val("date"),
+    title:[val("title"),val("enTitle")||val("title")],
+    summary:[val("summary"),val("enSummary")||val("summary")],
+    body:[cn,en.length?en:cn]
+  };
+  if(val("url"))article.source=[val("ref"),new URL(val("url")).href];
+  if(selected)items[items.indexOf(selected)]=article;
+  else items.push(article);
+  dirty=false;pending=true;
+  openArticle(article);
+};
+el("add").onclick=()=>openArticle(null);
+form.onreset=e=>{e.preventDefault();openArticle(selected)};
+el("remove").onclick=()=>{
+  if(!selected||!confirm("从待导出的文章列表中移除《"+selected.title[0]+"》？"))return;
+  items.splice(items.indexOf(selected),1);
+  pending=true;dirty=false;
+  openArticle(null);
+};
+el("export").onclick=()=>{
+  if(dirty)return alert("请先点击下方的「应用修改」，或还原表单后再导出。");
+  const source="const topics = "+JSON.stringify(topics,null,2)+";\n\nconst posts = "+JSON.stringify(items,null,2)+";\n";
+  const link=document.createElement("a");
+  link.download="posts.js";
+  link.href=URL.createObjectURL(new Blob([source],{type:"text/javascript;charset=utf-8"}));
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  pending=false;
+  status("已请求下载 "+items.length+" 篇文章。确认下载成功后，备份并替换博客文件夹里的 posts.js，然后刷新博客。");
+};
+window.onbeforeunload=e=>{if(dirty||pending){e.preventDefault();e.returnValue=true}};
+openArticle(null);
+el("export").disabled=false;
+</script>
+</html>

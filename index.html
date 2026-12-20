@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#030304">
+  <meta name="description" content="陈向世的个人博客，分享 RFSoC 学习笔记、数字 IC 验证实践与 AI 时代的设想。">
+  <title>陈向世 · Chen Xiangshi</title>
+  <link rel="icon" href="assets/orbit.svg">
+  <link rel="preload" href="assets/earth.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="posts.js"></script>
+  <script defer src="blog.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.8"/><path d="m16.4 16.4 5 5"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="lines" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#home"><img src="assets/orbit.svg" width="40" height="40" alt="">Xiangshi</a>
+      <nav id="nav" aria-label="主导航">
+        <a href="#home" data-en="Home">首页</a>
+        <a href="#topics" data-en="Topics">专栏</a>
+        <a href="#articles" data-en="Articles">文章</a>
+        <a href="#about" data-en="About">关于</a>
+      </nav>
+      <div class="tools">
+        <button id="search" aria-label="搜索文章" aria-haspopup="dialog"><svg><use href="#find"/></svg></button>
+        <span class="separator"></span>
+        <button id="language" aria-label="Switch to English"><svg><use href="#globe"/></svg><span>EN</span></button>
+        <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="菜单"><svg><use href="#lines"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="home">
+    <section class="hero">
+      <div class="universe" aria-hidden="true"><img src="assets/earth.webp" fetchpriority="high" alt=""></div>
+      <div class="wrap hero-body">
+        <h1><span>陈向世</span><small>Chen Xiangshi</small></h1>
+        <p><span data-en="RFSoC, digital IC verification ">分享 RFSoC 与数字 IC 验证笔记，</span><span data-en="and the future of AI.">畅想 AI 时代。</span></p>
+        <a class="cta" href="#articles"><span data-en="Read articles">浏览文章</span><svg class="down"><use href="#arrow"/></svg></a>
+        <div class="clock"><i></i> EARTH <span>/</span> <time></time> UTC</div>
+      </div>
+    </section>
+    <section class="wrap section" id="topics">
+      <h2><span data-en="Topics">主题专栏</span><small data-en="主题专栏">Topics</small></h2>
+      <div class="cards"></div>
+    </section>
+    <section class="wrap section" id="articles">
+      <div class="list-head">
+        <h2><span data-en="Latest articles">最新文章</span><small data-en="最新文章">Latest articles</small></h2>
+        <div id="filters" role="group" aria-label="筛选文章"></div>
+      </div>
+      <div id="posts"></div>
+    </section>
+  </main>
+  <main class="wrap detail" hidden id="detail" tabindex="-1"></main>
+  <footer class="wrap">
+    <span>© <span id="year"></span> Chen Xiangshi</span>
+    <a id="top" href="#home"><span data-en="Back to top">回到顶部</span><svg class="up"><use href="#arrow"/></svg></a>
+  </footer>
+  <dialog aria-labelledby="search-label">
+    <div class="searchbox">
+      <label id="search-label" for="query"><svg><use href="#find"/></svg><span class="sr" data-en="Search articles">搜索文章</span></label>
+      <input id="query" type="search" autocomplete="off" placeholder="搜索文章、专栏或关键词" autofocus>
+      <button id="dismiss" aria-label="关闭"><svg><use href="#cross"/></svg></button>
+    </div>
+    <div id="results"></div>
+  </dialog>
+</body>
+</html>
