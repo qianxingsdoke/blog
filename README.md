@@ -8,7 +8,7 @@
 
 1. 写文章，按 Ctrl + S 写入 `posts.js`，旧版自动备份到 `backups/`。
 2. 打开本地预览，确认全部已保存文章可以公开后，点「推送 GitHub」。
-3. 等待 Cloudflare Workers 部署完成，编辑器会比对公网文章文件。前往 [博客](https://blog.1564750267.workers.dev/) 核对排版。
+3. 等待 Cloudflare Workers 部署完成，编辑器会比对公网文章文件。前往 [博客](https://blog.signalxspace.workers.dev/) 核对排版。
 
 插图保存在 `assets/uploads/`。发布工具只提交文章数据及引用的插图。正文使用 [markdown-it](assets/vendor/markdown/LICENSE)、[KaTeX](assets/vendor/katex/LICENSE) 和 [Highlight.js](assets/vendor/highlight/LICENSE) 在本地和线上共用同一份渲染代码。
 

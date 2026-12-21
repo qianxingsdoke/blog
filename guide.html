@@ -99,11 +99,11 @@ assign transfer = valid &amp;&amp; ready;
 <ol>
 <li>在编辑器左侧点击「推送 GitHub」，核对文章总数后确认。若 GitHub 要求登录，请在官方页面完成授权。工具只提交 <code>posts.js</code> 和其中引用的编辑器插图，不会连同其他工作文件一起提交。</li>
 <li>看到「GitHub 已同步」及提交编号，说明代码已到 <a href="https://github.com/qianxingsdoke/blog" target="_blank" rel="noopener">qianxingsdoke/blog</a> 的 main 分支。Cloudflare Workers 随后自动部署，无需手动上传压缩包。</li>
-<li>编辑器会自动比对线上和本地的文章文件。看到「公网 posts.js 已与本地一致」后，打开 <a href="https://blog.1564750267.workers.dev/" target="_blank" rel="noopener">线上博客</a>，点开新文章确认图片和排版。若暂时不一致，可稍候点「检查线上版本」。</li>
+<li>编辑器会自动比对线上和本地的文章文件。看到「公网 posts.js 已与本地一致」后，打开 <a href="https://blog.signalxspace.workers.dev/" target="_blank" rel="noopener">线上博客</a>，点开新文章确认图片和排版。若暂时不一致，可稍候点「检查线上版本」。</li>
 <li>要分享文章，复制浏览器地址栏里的完整链接，保留 <code>#post/</code> 后面的标识。</li>
 </ol>
 <h3>访问统计怎么看？</h3>
-<p>在本地编辑器点「查看浏览统计」，即可读取线上全站和每篇文章的累计、今日数据。读者也能看到页脚浏览量及文章日期旁的阅读量。<a href="https://blog.1564750267.workers.dev/api/views" target="_blank" rel="noopener">汇总数据</a>为公开只读查询，不包含个人访问明细。</p>
+<p>在本地编辑器点「查看浏览统计」，即可读取线上全站和每篇文章的累计、今日数据。读者也能看到页脚浏览量及文章日期旁的阅读量。<a href="https://blog.signalxspace.workers.dev/api/views" target="_blank" rel="noopener">汇总数据</a>为公开只读查询，不包含个人访问明细。</p>
 <p>统计从功能上线开始。打开或刷新页面，以及在首页、文章详情、关于页之间切换会计数。筛选专栏、切换语言不重复计数。今日按北京时间零点重新计算。它表示浏览次数，不能当作独立访客数。刷新、自动访问、拦截脚本与网络失败均会影响数字。计数服务只保存汇总数和日期。</p>
 <p class="note">当前网址使用 Cloudflare 免费提供的 workers.dev 子域名。以后持有自己的域名并接入 Cloudflare 后，可在 Workers &amp; Pages → blog → Settings → Domains &amp; Routes 中添加 Custom Domain。保留原网址，或同步修改编辑器、指南和 studio.py 中的线上地址。</p>
 </section>

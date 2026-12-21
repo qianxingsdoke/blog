@@ -17,7 +17,7 @@ import mimetypes
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "posts.js"
 BACKUPS = ROOT / "backups"
-SITE = "https://blog.1564750267.workers.dev"
+SITE = "https://blog.signalxspace.workers.dev"
 REPO = "https://github.com/qianxingsdoke/blog.git"
 TOKEN = secrets.token_urlsafe(32)
 LOCK = threading.Lock()
