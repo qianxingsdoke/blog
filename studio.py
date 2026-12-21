@@ -177,7 +177,7 @@ def publish():
 
 def public_file(path):
     req = urllib.request.Request(SITE + path, headers={
-        "User-Agent": "Xiangshi-Blog-Editor/1.0 (+https://github.com/qianxingsdoke/blog)",
+        "User-Agent": "SignalX-Editor/1.0",
         "Accept": "*/*"
     })
     return urllib.request.urlopen(req, timeout=12)

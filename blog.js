@@ -13,7 +13,7 @@ const escapeText = str => str.replaceAll("&", "&amp;").replaceAll("<", "&lt;").r
 const labels = [...document.querySelectorAll("[data-en]")];
 labels.forEach(el => el.dataset.cn = el.textContent);
 posts.sort((a,b) => b.date.localeCompare(a.date));
-try { lang = Number(localStorage.getItem("xiangshi-language") === "en") } catch {}
+try { lang = Number(localStorage.getItem("blog-language") === "en") } catch {}
 
 function renderLabels() {
   document.documentElement.lang = t("zh-CN", "en");
@@ -73,8 +73,8 @@ function renderArticle(post) {
 function renderAbout() {
   detail.innerHTML = `
     <a class="back" href="#home">${icon("arrow", "left")}${t("返回首页", "Home")}</a>
-    <h1>${t("你好，我是陈向世。", "Hi, I’m Chen Xiangshi.")}</h1>
-    <p>${t("这里是我的个人博客。我在这里整理 RFSoC 学习笔记，分享数字 IC 验证中的问题与思路，也写下对 AI 时代的设想。", "This is my personal blog. I write about learning RFSoC, solving digital IC verification problems and imagining life in the age of AI.")}</p>
+    <h1>${t("关于 SignalX", "About SignalX")}</h1>
+    <p>${t("在射频系统里，信号藏在噪声中。在数字芯片里，信号的变化要精确到一个时钟周期。这里记录我学习 RFSoC、做数字 IC 验证时遇到的问题，也收录我对 AI 时代的设想。", "In a radio receiver, a signal can hide in noise. In a digital chip, a single clock cycle can make all the difference. I write about learning RFSoC, verifying digital designs and imagining life in the age of AI.")}</p>
     <p>${t("我喜欢从一个具体的问题开始。采样率怎么换算成接口时钟？一段波形里到底发生了几次握手？如果 AI 坐在实验台旁，它能帮我们记住什么？", "I like starting with a specific question. How does a sample rate translate into a clock frequency? How many handshakes happened in a waveform? What might an AI assistant at the lab bench help us remember?")}</p>
     <a class="cta" href="#topics">${t("浏览专栏", "Explore topics")}${icon("arrow")}</a>`;
 }
@@ -133,7 +133,7 @@ function route(shouldScroll = true) {
     filter = section === "topic" && Object.hasOwn(topics, key) ? key : "all";
     renderPosts();
   }
-  const name = t("陈向世 · Chen Xiangshi", "Chen Xiangshi · 陈向世");
+  const name = t("SignalX · 信号、芯片与 AI", "SignalX · Signals, Silicon & AI");
   document.title = isDetail ? detail.querySelector("h1").textContent + " | " + name : name;
   recordView(post ? "post/"+post.id : isDetail ? "about" : "home");
   if (shouldScroll) {
@@ -173,7 +173,7 @@ function searchPosts() {
 
 $("#language").onclick = () => {
   lang = 1 - lang;
-  try { localStorage.setItem("xiangshi-language", t("zh", "en")) } catch {}
+  try { localStorage.setItem("blog-language", t("zh", "en")) } catch {}
   renderLabels();
   route(false);
 };

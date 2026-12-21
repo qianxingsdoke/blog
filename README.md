@@ -1,4 +1,4 @@
-# 陈 · Chen Xiangshi
+# SignalX · 信号、芯片与 AI
 
 双击 [index.html](index.html) 即可在浏览器中打开博客。整个站点可离线浏览，文章末尾的外部参考链接需要联网。点击右上角的放大镜或按 Ctrl + K 搜索中英文标题、正文和专栏名。
 
@@ -38,7 +38,7 @@
 
 ## 修改首页与发布
 
-在 [index.html](index.html) 中改姓名和简介，在 [blog.js](blog.js) 的 `renderAbout` 中改个人介绍。样式在 [style.css](style.css) 中。
+在 [index.html](index.html) 中改站名和简介，在 [blog.js](blog.js) 的 `renderAbout` 中改关于页。样式在 [style.css](style.css) 中。
 
 Workers 通过 `wrangler.jsonc` 配置，用 `.assetsignore` 排除本地工具。静态部分可离线使用。线上 `/api/views` 使用 SQLite Durable Object 保存累计和北京时间当日浏览次数，GET 返回公开汇总，POST 由阅读页面触发。删除旧版部署包或直接上传 ZIP 均不能代替 Workers 自动部署。
 
