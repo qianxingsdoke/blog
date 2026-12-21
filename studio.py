@@ -88,12 +88,53 @@ def upload(data):
     return {"path":path.as_posix()}
 
 
+def git_environment(network):
+    env = {**os.environ, "GIT_TERMINAL_PROMPT":"0"}
+    # Git for Windows does not automatically pick up the Windows Internet proxy.
+    # Honor existing Git settings, proxy environment variables and bypass rules.
+    if not network or os.name != "nt" or env.get("HTTPS_PROXY") or env.get("ALL_PROXY"):
+        return env
+    configured = subprocess.run(["git","config","--get-urlmatch","http.proxy",REPO],
+                                cwd=ROOT, capture_output=True, timeout=5)
+    host = urlsplit(REPO).hostname
+    if configured.returncode != 1 or urllib.request.proxy_bypass(host):
+        return env
+    proxy = urllib.request.getproxies_registry().get("https")
+    if proxy and urlsplit(proxy).scheme in ("http","https","socks4","socks5","socks5h"):
+        env["HTTPS_PROXY"] = proxy
+    return env
+
+
 def git(*args, timeout=60):
-    result = subprocess.run(["git",*args],cwd=ROOT,env={**os.environ,"GIT_TERMINAL_PROMPT":"0"},
-                            capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=timeout)
+    op = args[0]
+    network = op in ("fetch","push","ls-remote")
+    stage = {"fetch":"读取 GitHub 分支","push":"推送到 GitHub","add":"准备文件",
+             "-c":"创建本地提交"}.get(op,"检查 Git 仓库")
+    try:
+        env = git_environment(network)
+        result = subprocess.run(["git",*args],cwd=ROOT,env=env,
+                                capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=timeout)
+    except FileNotFoundError as error:
+        raise ValueError("未找到 Git，请检查 Git 安装并重启编辑器。") from error
+    except subprocess.TimeoutExpired as error:
+        raise ValueError(f"{stage}超时。请检查网络和代理后重试，已保存的文章仍在本机。") from error
     if result.returncode:
+        reason = result.stderr.lower()
+        if any(word in reason for word in ("authentication failed","permission denied","403","could not read username",
+                                             "could not read password","repository not found","cannot prompt")):
+            tip = "请确认 GitHub 已登录 qianxingsdoke，且账号有仓库写入权限。"
+        elif any(word in reason for word in ("non-fast-forward","[rejected]","fetch first")):
+            tip = "远端已有新提交，请同步 main 后再试。"
+        elif "index.lock" in reason:
+            tip = "仓库正被其他 Git 进程占用，请等操作结束再试。"
+        elif network and "certificate" in reason:
+            tip = "证书校验失败，请检查系统时间和代理设置。"
+        elif network:
+            tip = "请检查网络、Windows 代理和本机代理程序是否可用，然后重试。"
+        else:
+            tip = "请查看编辑器启动窗口中的 Git 提示。"
         print(result.stderr,flush=True)
-        raise ValueError("Git 操作未完成。请检查网络、GitHub 登录和启动窗口的提示，确认后可重试。")
+        raise ValueError(f"{stage}失败（Git {result.returncode}）。{tip}")
     return result.stdout.strip()
 
 

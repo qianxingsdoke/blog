@@ -235,13 +235,31 @@ el("stats").onclick=async()=>{
 el("publish").onclick=async()=>{
   if(dirty)return alert("请先保存本地文章。");
   if(!confirm("准备向 qianxingsdoke/blog 的 main 分支推送已保存的文章和相关插图。当前共 "+items.length+" 篇，确认公开发布？"))return;
-  poll++;lock(true);note("正在核对仓库并推送…");
+  poll++;lock(true);
+  const start=Date.now();
+  const progress=()=>{
+    const message="正在核对仓库并推送… 已用 "+Math.floor((Date.now()-start)/1000)+" 秒";
+    note(message);
+    status(message);
+  };
+  progress();
+  const timer=setInterval(progress,1000);
+  el("publish").textContent="推送中…";
   try{
     const result=await api("publish");
     const prefix="GitHub 已同步 "+result.commit+"。";
+    status(prefix+"请在发布区查看线上版本检查结果。");
     note(prefix+"正在检查 Cloudflare…");
     checkLive(15,prefix);
-  }catch(e){note(e.message)}finally{lock(false)}
+  }catch(e){
+    const reason=e instanceof TypeError?"无法连接本地编辑器，请检查启动窗口是否仍在运行。":e.message;
+    note(reason);
+    status(reason);
+  }finally{
+    clearInterval(timer);
+    el("publish").textContent="推送 GitHub ↑";
+    lock(false);
+  }
 };
 if(session){
   el("online").hidden=false;
